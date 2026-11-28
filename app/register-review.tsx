@@ -1,0 +1,6 @@
+import type {RegisterImport} from './register-import';
+
+export default function RegisterReview({record,money}:{record?:RegisterImport,money:(n:number)=>string}){
+ if(!record)return null;
+ return <section className="registerReview" aria-label="Source register transcription"><div className="detailBody"><h3>Register transcription · row {record.row}</h3><p>{record.notes}</p><p className="hint">Source: {record.source}. These source entries do not create receipts or change financial totals. Saved receipts appear in Payment history below.</p></div><div className="tableWrap"><table><caption className="sr-only">Month-wise entries transcribed from the school register</caption><thead><tr><th>Fee / month</th><th className="num">Amount recorded</th><th>Payment date · source</th><th>Review</th></tr></thead><tbody>{record.entries.map((e,i)=><tr key={i}><td>{e.label}{e.note&&<small>{e.note}</small>}</td><td className="num">{e.amount===null?'Unclear':money(e.amount)}</td><td>{e.dateText||'Not confirmed'}</td><td><span className={'badge '+(e.status==='confirmed'?'green':'amber')}>{e.status==='confirmed'?'Owner confirmed':e.status==='read'?'Read from photo':'Needs review'}</span></td></tr>)}</tbody></table></div></section>;
+}

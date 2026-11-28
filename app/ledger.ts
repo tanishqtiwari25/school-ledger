@@ -1,6 +1,6 @@
 export type TransportPlan={enabled:boolean,charges:{period:string,amount:number}[]};
 export type FeeComponent='tuition'|'transport';
-export type Person={id:string,name:string,code:string,group:string,section:string,contact:string,session:string,amount:number,previous:number,discount:number,joined:string,importPending?:boolean,schedule?:string,schoolStartMonth?:string,transport?:TransportPlan,schoolCharges?:import('./school-charges').SchoolCharge[]};
+export type Person={id:string,name:string,code:string,group:string,section:string,contact:string,session:string,amount:number,previous:number,discount:number,joined:string,registerImport?:import('./register-import').RegisterImport,importPending?:boolean,historyPending?:boolean,schedule?:string,schoolStartMonth?:string,transport?:TransportPlan,schoolCharges?:import('./school-charges').SchoolCharge[]};
 export type FeeTarget={component:FeeComponent,period:string,amount:number};
 export type Tx={id:string,kind:string,person:string,period:string,date:string,amount:number,account:string,to:string,category:string,method:string,reference:string,notes:string,reverses?:string,receipt:string,feeAllocation?:{tuition:number,transport:number},feeTargets?:FeeTarget[]};
 export type State={demo?:boolean,openingBalancesKnown?:boolean,nextReceipt?:number,school:string,currency:string,session:string,students:Person[],staff:Person[],accounts:{id:string,name:string,opening:number}[],tx:Tx[],salaries:{id:string,person:string,period:string,amount:number,adjustment:number}[],users:{email:string,role:string}[],audit:{requestId?:string,date:string,actor:string,action:string,details?:string,previousVersion?:number}[],expenseCategories:string[],feeCategories:string[]};
@@ -8,6 +8,8 @@ export const months=['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09'
 export function paise(v:any){if(!/^\d+(\.\d{1,2})?$/.test(String(v)))throw Error('Enter a positive amount with at most two decimal places.');let [a,b='']=String(v).split('.');let n=Number(a)*100+Number(b.padEnd(2,'0'));if(!Number.isSafeInteger(n)||n>100000000000)throw Error('Amount is too large.');return n}
 export function paid(s:State,id:string,kind='fee',period=''){return s.tx.filter(t=>t.person===id&&t.kind===kind&&(!period||t.period===period)).reduce((a,t)=>a+t.amount,0)}
 export function sessionMonths(session:string){const year=Number(session.match(/\d{4}/)?.[0]||2026);return Array.from({length:12},(_,i)=>`${year+Math.floor((i+3)/12)}-${String((i+3)%12+1).padStart(2,'0')}`)}
+export function feesUnderReview(p:Person){return !!(p.importPending||p.historyPending)}
+export function verifiedOutstanding(s:State){return s.students.filter(p=>!feesUnderReview(p)).reduce((n,p)=>n+due(s,p),0)}
 export function componentPayable(p:Person,component:FeeComponent){return p.importPending?0:component==='tuition'?p.amount*sessionMonths(p.session).filter(m=>!p.schoolStartMonth||m>=p.schoolStartMonth).length+p.previous-p.discount+(p.schoolCharges||[]).reduce((a,c)=>a+c.amount,0):(p.transport?.charges||[]).reduce((a,c)=>a+c.amount,0)}
 export function componentPaid(s:State,id:string,component:FeeComponent){return s.tx.filter(t=>t.kind==='fee'&&t.person===id).reduce((a,t)=>a+(t.feeAllocation?t.feeAllocation[component]:component==='tuition'?t.amount:0),0)}
 export function componentDue(s:State,p:Person,component:FeeComponent){return Math.max(0,componentPayable(p,component)-componentPaid(s,p.id,component))}
@@ -17,7 +19,7 @@ export function due(s:State,p:Person){return componentDue(s,p,'tuition')+compone
 export function feeSchedule(s:State,p:Person,component:FeeComponent){
  if(p.importPending)return [];
  const periods=sessionMonths(p.session).filter(m=>!p.schoolStartMonth||m>=p.schoolStartMonth),step=p.schedule==='Quarterly'?3:p.schedule==='Annual'?12:1;
- const extras=(p.schoolCharges||[]).map(c=>({period:c.period+' · '+c.category,amount:c.amount,sort:c.period,priority:c.category==='Admission'?0:2}));
+ const extras=(p.schoolCharges||[]).map(c=>({period:c.period+' · '+c.category,amount:c.amount,sort:c.period==='Session'?sessionMonths(p.session)[0]:c.period,priority:c.category==='Admission'?0:2}));
  const monthly=periods.filter((_,i)=>i%step===0).map((period,i)=>({period:step===1?period:period+' – '+periods[Math.min(i*step+step-1,periods.length-1)],amount:p.amount*Math.min(step,periods.length-i*step),sort:period,priority:1}));
  const charges=component==='transport'?[...(p.transport?.charges||[])].sort((a,b)=>a.period.localeCompare(b.period)):[{period:'Previous session',amount:p.previous},...[...monthly,...extras].sort((a,b)=>a.sort.localeCompare(b.sort)||a.priority-b.priority).map(({period,amount})=>({period,amount}))];
  const targets=s.tx.filter(t=>t.kind==='fee'&&t.person===p.id).flatMap(t=>t.feeTargets||[]).filter(t=>t.component===component);

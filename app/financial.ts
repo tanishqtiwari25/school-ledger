@@ -50,6 +50,7 @@ export function makePayment(s:State,input:PaymentInput,id:string,receipt:string)
       allocation={tuition:-tuition,transport:-transport};targets=refundTargets(s,p as Tx,allocation);
     }
     else{
+      if(student.historyPending&&!p.feeTargetsJSON)throw Error('Choose verified instalments while historical payments are under review.');
       const tuition=paise(p.tuitionAmount??p.amount),transport=paise(p.transportAmount??'0');
       if(tuition+transport!==amount)throw Error('Tuition and transport portions must add up to the total payment.');
       if(transport>0&&!student.transport?.charges.length)throw Error('No transport fee is assigned to this student.');
