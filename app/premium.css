@@ -1,6 +1,20 @@
 /* Shared workspace system: quiet surfaces, strong hierarchy, precise financial data. */
 :root{--bg:#f4f6f5;--surface:#fff;--ink:#172c27;--muted:#586c64;--border:#dce4df;--accent:#215d49;--soft:#eaf3ed;--amber:#805016;--sidebar:#142e26;--radius:14px;--shadow:0 2px 3px #18362903,0 8px 24px #18362904;color-scheme:light}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+/* A neutral canvas keeps the green accent reserved for navigation and actions. */
+:root{--bg:#f7f8fa;--ink:#182321;--muted:#596763;--border:#e0e5e3;--shadow:0 1px 3px #18282304;--radius:12px}
+.workspaceUtilities{margin-bottom:24px}.workspaceUtilities:empty{display:none}
+.workspaceUtilities .dataAsOf{margin:10px 0 0;font-size:11px}
+.demoBanner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-color:var(--border);color:var(--muted);padding:8px 14px}
+.demoBanner strong{color:var(--ink);font-size:12px}.demoBanner>span{font-size:12px}.demoBanner .textButton{margin-left:auto;min-height:36px}
+.workspaceUtilities .pwaControls{margin-bottom:12px}.workspaceUtilities .offlinePanel{margin-bottom:10px}
+.optionalLabel{display:inline;font-size:11px;font-weight:400;color:var(--muted)}
+.settingsBody>form{margin-top:28px;padding-top:24px;border-top:1px solid var(--border);display:grid;gap:18px}
+.settingsBody>form p{border:0;padding:0;display:block;line-height:1.7;color:var(--muted);max-width:75ch}
+.settingsBody>form button{justify-self:start}.settingsBody>label{margin:4px 0 20px}
+.settingsBody input[type=file]{padding:8px;background:#f7f9f8;font-size:12px}
+.settingsBody input[type=file]::file-selector-button{border:0;border-radius:6px;background:#e5ece7;color:var(--ink);padding:8px 12px;margin-right:12px;font:inherit;cursor:pointer}
+.settingsBody>.info p{display:block;border:0;padding:8px 0;font-size:12px}
 button,.button,input,select,textarea{min-height:44px;border-radius:9px}
 button,.button{font-weight:600;transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease}
 button:hover{background:#edf3ef;border-color:#a7b9ae}button:active{background:#dfeae3}
