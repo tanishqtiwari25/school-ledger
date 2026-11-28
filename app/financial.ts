@@ -67,5 +67,5 @@ export function makePayment(s:State,input:PaymentInput,id:string,receipt:string)
   if(kind==='transfer'&&reverses&&balance(s,p.to)<-amount)throw Error('Insufficient destination balance to reverse this transfer.');
   const debit=['expense','salary','transfer'].includes(kind)?amount:-amount;
   if(debit>balance(s,p.account))throw Error('Insufficient account balance.');
-  return {id,kind,person:p.person||'',period:p.period||'',date:p.date,amount,account:p.account,to:p.to||'',category:kind==='fee'?(allocation?.transport?allocation.tuition?'Tuition + transport':'Transport fee':'Tuition fee'):p.category||kind,method:p.method||'Bank transfer',reference:p.reference||'',notes:p.notes||'',receipt,...(allocation?{feeAllocation:allocation}:{}),...(reverses?{reverses}:{})};
+  return {id,kind,person:p.person||'',period:p.period||'',date:p.date,amount,account:p.account,to:p.to||'',category:kind==='fee'?(allocation?.transport?allocation.tuition?'School fees + transport':'Transport fee':'School fees'):p.category||kind,method:p.method||'Bank transfer',reference:p.reference||'',notes:p.notes||'',receipt,...(allocation?{feeAllocation:allocation}:{}),...(reverses?{reverses}:{})};
 }

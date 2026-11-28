@@ -10,6 +10,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 .workspaceUtilities .pwaControls{margin-bottom:12px}.workspaceUtilities .offlinePanel{margin-bottom:10px}
 .workspaceTools{border-bottom:1px solid var(--border);padding-bottom:8px}.workspaceTools>summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-size:12px;color:var(--muted);list-style:none}.workspaceTools>summary::-webkit-details-marker{display:none}.workspaceTools>summary>span:not(.dot):not(.badge){margin-left:auto}.workspaceTools>summary svg{transition:transform 150ms ease}.workspaceTools[open]>summary svg{transform:rotate(90deg)}.workspaceTools>summary .dot{margin:0}.workspaceTools>.pwaControls{margin-top:12px}.workspaceUtilities .demoBanner{background:var(--surface);border-color:var(--border);margin-bottom:8px}.workspaceTools .dataAsOf{padding-bottom:12px}
 .optionalLabel{display:inline;font-size:11px;font-weight:400;color:var(--muted)}
+.scheduledCharge{display:grid;grid-template-columns:1fr 1fr 90px;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--border)}.scheduledCharge>button{grid-column:1/-1;justify-self:end}.scheduledCharge input,.scheduledCharge select{min-width:0;width:100%;font-size:12px}.scheduledCharge label{min-width:0}
+@media(max-width:600px){.scheduledCharge{grid-template-columns:1fr 1fr}.scheduledCharge>label:last-of-type{grid-column:1/-1}}
 .settingsBody>form{margin-top:28px;padding-top:24px;border-top:1px solid var(--border);display:grid;gap:18px}
 .settingsBody>form p{border:0;padding:0;display:block;line-height:1.7;color:var(--muted);max-width:75ch}
 .settingsBody>form button{justify-self:start}.settingsBody>label{margin:4px 0 20px}

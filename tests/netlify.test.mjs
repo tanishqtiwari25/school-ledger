@@ -18,6 +18,20 @@ async function fixture(){
  const post=async(action,payload,{handler=owner,version,id=crypto.randomUUID()}={})=>{version??=(await get()).version;const response=await handler.POST(new Request('https://school.example/api/ledger',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://school.example'},body:JSON.stringify({action,payload,version,id})}));return {status:response.status,...await response.json()};};
  return {pg,pool,db,env,as,owner,get,post};
 }
+
+test('cash-only real setup archives the sample ledger without inventing opening balances',async()=>{
+ const f=await fixture();try{
+  const start=await f.get();
+  const result=await f.post('initialize',{confirm:'START REAL ACCOUNTS',school:'Test school',session:'2026–2027',cashOnly:'on'});
+  assert.equal(result.status,200);const current=await f.get();assert.equal(current.state.demo,false);assert.equal(current.state.openingBalancesKnown,false);assert.deepEqual(current.state.accounts,[{id:'cash',name:'Cash',opening:0}]);assert.equal(current.state.tx.length,0);assert.equal(current.state.students.length,0);
+  const stored=await f.pool.query('SELECT data FROM backups');assert.equal(stored.rows.length,1);assert.deepEqual(JSON.parse(stored.rows[0].data).tx,start.state.tx);
+  const charge={id:'admission',category:'Admission',period:'2026-04',amount:'500'};
+  const person={type:'student',name:'Fictional student',code:'TEST-001',group:'Nursery',section:'',contact:'',session:'2026–2027',amount:'400',previous:'0',discount:'0',schoolChargesJSON:JSON.stringify([charge])};
+  assert.equal((await f.post('person',person)).status,200);const p=(await f.get()).state.students[0];assert.equal(p.schoolCharges[0].amount,50000);
+  assert.equal((await f.post('transaction',{kind:'fee',person:p.id,amount:'100',account:'cash',method:'Cash',date:'2026-04-10'})).status,200);
+  assert.equal((await f.post('person',{...person,id:p.id,schoolChargesJSON:'[]'})).status,400);
+ }finally{await f.pg.close();}
+});
 test('Netlify only bootstraps the configured administrator and denies anonymous or unapproved identities',async()=>{
  const f=await fixture();try{
   assert.equal((await f.get(f.as(null))).status,401);
