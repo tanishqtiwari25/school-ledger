@@ -1,1 +1,14 @@
 .authPage{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}.authCard{width:min(100%,430px);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px}.authCard h1{font-size:23px;letter-spacing:-.5px;margin-top:22px}.authIntro{color:var(--muted);margin:10px 0 24px}.authCard label{display:grid;gap:7px;font-size:14px;font-weight:600;margin-top:17px}.authCard input{width:100%;min-height:44px;border:1px solid #cbd6cf;border-radius:6px;padding:10px 12px;background:white;color:var(--ink)}.authCard form>.primary{width:100%;min-height:44px;margin-top:24px}.authError,.authNotice{padding:12px;border:1px solid #e4c5be;border-radius:6px;background:#fff6f3;color:#873c2c;font-size:14px;overflow-wrap:anywhere}.authNotice{background:var(--soft);border-color:#ccded0;color:#285440}.authHelp{font-size:12px;color:var(--muted);margin-top:8px}.authLinks{display:flex;justify-content:space-between;gap:8px;margin-top:13px;flex-wrap:wrap}.authLinks button,.authBack{background:none;border:0;padding:8px 0;color:var(--accent);min-height:44px;font-size:13px}.authOffline{display:block;text-align:center;font-size:13px;color:var(--muted);margin-top:22px;padding:10px}.authCard button:disabled{cursor:wait}@media(max-width:440px){.authCard{padding:24px}.authCard h1{font-size:22px}}
+/* The same restrained workspace styling continues through authentication. */
+.authPage{background:#f1f5f2;padding:40px 20px}
+.authCard{width:min(100%,460px);border-radius:20px;padding:40px;box-shadow:0 4px 12px #18362904,0 24px 64px #18362909;border-color:#d8e3db}
+.authCard .brandIcon{width:48px;height:50px;border-radius:14px}
+.authCard h1{font-size:28px;line-height:1.2;letter-spacing:-.9px;margin-top:28px}
+.authIntro{font-size:14px;line-height:1.65;margin:12px 0 28px}
+.authCard label{font-size:13px;margin-top:20px;gap:9px}
+.authCard input{min-height:48px;border-radius:9px;border-color:#8c9e93;padding:12px 14px}
+.authCard form>.primary{min-height:48px;margin-top:28px;border-radius:9px}
+.authLinks button,.authBack{font-size:12px;color:#215d49}
+.authOffline{font-size:12px;color:#586c64;margin-top:24px;border-top:1px solid #dce4df;padding:20px 0 0}
+.authError,.authNotice{font-size:13px;border-radius:10px;line-height:1.65;padding:14px}
+@media(max-width:440px){.authPage{padding:24px 16px}.authCard{padding:28px 24px}.authCard h1{font-size:25px}}

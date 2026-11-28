@@ -4,6 +4,7 @@ import {School} from 'lucide-react';
 import {login,signup,logout,getUser,refreshSession,handleAuthCallback,acceptInvite,updateUser,requestPasswordRecovery,onAuthChange} from '@netlify/identity';
 import FinanceApp from '../app/finance-app';
 import '../app/globals.css';
+import '../app/premium.css';
 import './signin.css';
 import {authMessage} from './auth-message';
 import {serverSession,type SessionStatus} from './session';
