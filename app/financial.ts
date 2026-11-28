@@ -1,3 +1,4 @@
+import {paymentTargets,refundTargets} from './fee-targets';
 import {balance,paid,paise,componentPayable,componentPaid,componentDue, type State,type Tx} from './ledger';
 
 export function refundable(s:State,t:Tx){return t.reverses?0:Math.max(0,t.amount+s.tx.filter(x=>x.reverses===t.id).reduce((a,x)=>a+x.amount,0))}
@@ -25,7 +26,7 @@ export function makePayment(s:State,input:PaymentInput,id:string,receipt:string)
   if(amount<=0)throw Error('Amount must be greater than zero.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||Number.isNaN(new Date(p.date).getTime())||new Date(p.date).toISOString().slice(0,10)!==p.date)throw Error('Choose a valid payment date.');
   if(!['fee','salary','income','expense','transfer','reversal'].includes(p.kind))throw Error('Invalid transaction type.');
-  let kind=p.kind,reverses='';let allocation:Tx['feeAllocation'];
+  let kind=p.kind,reverses='';let allocation:Tx['feeAllocation'];let targets:Tx['feeTargets'];
   if(kind==='reversal'){
     const original=s.tx.find(t=>t.id===p.original);
     if(!original||original.reverses||refundable(s,original)<=0)throw Error('This transaction has already been reversed or cannot be reversed.');
@@ -38,7 +39,7 @@ export function makePayment(s:State,input:PaymentInput,id:string,receipt:string)
   if(!s.accounts.some(a=>a.id===p.account))throw Error('Choose a valid payment account.');
   if(kind==='fee'){
     const student=s.students.find(x=>x.id===p.person);
-    if(!student)throw Error('Choose a student.');
+    if(!student)throw Error('Choose a student.');if(student.importPending)throw Error('Verify this student’s fee schedule before recording payments.');
     if(reverses){
       const original=p.feeAllocation||{tuition:p.amount,transport:0};
       const previous=s.tx.filter(t=>t.reverses===reverses);
@@ -46,7 +47,7 @@ export function makePayment(s:State,input:PaymentInput,id:string,receipt:string)
       const transport=input.transportAmount===undefined?Math.min(-amount,remaining.transport):paise(input.transportAmount||'0');
       const tuition=-amount-transport;
       if(tuition<0||tuition>remaining.tuition||transport>remaining.transport)throw Error('Refund portions exceed the remaining tuition or transport payment.');
-      allocation={tuition:-tuition,transport:-transport};
+      allocation={tuition:-tuition,transport:-transport};targets=refundTargets(s,p as Tx,allocation);
     }
     else{
       const tuition=paise(p.tuitionAmount??p.amount),transport=paise(p.transportAmount??'0');
@@ -54,7 +55,7 @@ export function makePayment(s:State,input:PaymentInput,id:string,receipt:string)
       if(transport>0&&!student.transport?.charges.length)throw Error('No transport fee is assigned to this student.');
       if(transport>componentDue(s,student,'transport')&&!student.transport?.enabled)throw Error('Transport advances require an active transport plan.');
       if(p.advance!==true&&(tuition>componentDue(s,student,'tuition')||transport>componentDue(s,student,'transport')))throw Error('A fee portion exceeds its remaining due. Allocate to the correct fee or explicitly record excess as student advance.');
-      allocation={tuition,transport};
+      allocation={tuition,transport};targets=paymentTargets(s,student,p.feeTargetsJSON,allocation);
     }
 
   }
@@ -67,5 +68,5 @@ export function makePayment(s:State,input:PaymentInput,id:string,receipt:string)
   if(kind==='transfer'&&reverses&&balance(s,p.to)<-amount)throw Error('Insufficient destination balance to reverse this transfer.');
   const debit=['expense','salary','transfer'].includes(kind)?amount:-amount;
   if(debit>balance(s,p.account))throw Error('Insufficient account balance.');
-  return {id,kind,person:p.person||'',period:p.period||'',date:p.date,amount,account:p.account,to:p.to||'',category:kind==='fee'?(allocation?.transport?allocation.tuition?'School fees + transport':'Transport fee':'School fees'):p.category||kind,method:p.method||'Bank transfer',reference:p.reference||'',notes:p.notes||'',receipt,...(allocation?{feeAllocation:allocation}:{}),...(reverses?{reverses}:{})};
+  return {id,kind,person:p.person||'',period:p.period||'',date:p.date,amount,account:p.account,to:p.to||'',category:kind==='fee'?(allocation?.transport?allocation.tuition?'School fees + transport':'Transport fee':'School fees'):p.category||kind,method:p.method||'Bank transfer',reference:p.reference||'',notes:p.notes||'',receipt,...(allocation?{feeAllocation:allocation}:{}),...(targets?{feeTargets:targets}:{}),...(reverses?{reverses}:{})};
 }
