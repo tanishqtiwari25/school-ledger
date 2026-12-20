@@ -1,0 +1,76 @@
+/* School Ledger visual system */
+:root {
+  --surface: #fffdf8;
+  --bg: #f6f1e7;
+  --ink: #30251d;
+  --muted: #66584b;
+  --border: #e6dac8;
+  --accent: #754b2e;
+  --soft: #f2e6d5;
+  --sidebar: #2d2119;
+  --radius: 20px;
+  --shadow: 0 8px 28px #39291c0b;
+}
+
+.sidebar { background: linear-gradient(160deg, #473226, var(--sidebar) 70%); }
+.brandIcon { background: #8a5937; }
+.schoolSwitch { background: #ffffff0c; border-color: #ffffff26; }
+.schoolAvatar, .avatar { background: #624634; }
+.schoolSwitch small, .navLabel, .sessionLabel, .profile small, .profile a { color: #e4d1ba; }
+.sessionLabel { border-color: #ffffff26; }
+.sidebar nav button { color: #eee0d0; }
+.sidebar nav button:hover, .profile a:hover { background: #ffffff19; color: white; }
+.sidebar nav button.active { background: #f5e7d3; color: #4e321e; }
+nav .activeDot { background: var(--accent); }
+.topbar { background: #fffaf0ea; backdrop-filter: blur(14px); }
+
+.pageHeading { align-items: center; }
+h1 { font-size: clamp(29px, 4vw, 46px); letter-spacing: -.045em; }
+h2 { font-size: 18px; }
+.eyebrow, .textButton { color: var(--accent); }
+.panel, .metric, .reportFilters { border-radius: var(--radius); }
+.panelHead p, .pageHeading p { color: var(--muted); }
+.metric { padding: 22px; }
+.metric:first-child {
+  background: linear-gradient(135deg, #432e22, #6b482e);
+  color: white;
+  border-color: transparent;
+}
+.metric:first-child :is(div, small, .positive) { color: #fff0db; }
+.metric:first-child > div svg { color: white; background: #ffffff25; }
+.metric:not(:first-child) > div svg { color: var(--accent); }
+.metric:nth-child(2) > div svg { background: #faecd7; color: #805016; }
+.metric:nth-child(3) > div svg { background: #e4f4ee; color: #225f50; }
+.metric:nth-child(4) > div svg { background: #f6e7ee; color: #873559; }
+.quickActions { margin: 0 0 24px; }
+.quickActions button { padding: 12px 16px; font-size: 13px; }
+.quickActions button:first-of-type, .primary, .button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.quickActions button:first-of-type svg { color: inherit; }
+.quickActions button:first-of-type:hover, .primary:hover, .button.primary:hover {
+  background: #56351f;
+  border-color: #56351f;
+}
+.metrics { margin-bottom: 24px; }
+.totalRow, .modalActions, th { background: #f8efe0; }
+th { color: #5d4937; font-size: 12px; }
+td { color: #584b3e; border-color: var(--border); font-size: 13px; }
+tbody tr:hover { background: #fcf6eb; }
+input, select, textarea, .search { border-color: #a18e78; }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline-color: #93613b;
+}
+dialog { border-radius: 24px; box-shadow: 0 24px 90px #2d211944; }
+dialog::backdrop { background: #2d211980; }
+@media (max-width: 600px) {
+  .pageHeading { align-items: flex-start; }
+  .metric { padding: 16px 13px; }
+  .quickActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quickActions > span { grid-column: 1 / -1; }
+  .quickActions button { min-width: 0; padding: 10px; white-space: normal; }
+}

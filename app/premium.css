@@ -52,3 +52,5 @@ dialog{border-radius:18px;width:570px;background:var(--surface);box-shadow:0 24p
 @media print{.skipLink{display:none}.metric,.panel,.offlinePanel{box-shadow:none}dialog{box-shadow:none}.main{margin:0}main{padding:0}tbody tr:hover{background:transparent}.receipt{padding:25px}.receiptBrand h2{font-size:20px}.receiptGrid p{font-size:14px}}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.registerReview td{white-space:normal;vertical-align:top}.registerReview td small{display:block;max-width:360px;margin-top:5px;color:var(--muted)}.registerReview td:nth-child(3){min-width:140px}.registerReview{border-top:1px solid #e6ece8;border-bottom:1px solid #e6ece8}
+
+.filters > .periodTotal { align-self: flex-end; }
