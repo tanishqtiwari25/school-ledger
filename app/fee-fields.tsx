@@ -28,5 +28,30 @@ export function StudentFeeFields({state,person,money}:{state:State,person?:strin
  const transportValue=hasTransport?amount(transport):0,tuition=amount(total)-transportValue;
  const rows=student?(['tuition','transport'] as const).flatMap(c=>feeSchedule(state,student,c).filter(x=>x.due>0)):[];
  const targets=rows.filter(r=>amount(selected[r.component+':'+r.period]||'0')>0).map(r=>({component:r.component,period:r.period,amount:selected[r.component+':'+r.period]}));
- return <><label>Student<select name="person" value={id} required onChange={e=>{setId(e.target.value);setTransport('0');setSelected({});setSpecific(false)}}><option value="">Select student</option>{state.students.filter(p=>!feesUnderReview(p)).map(p=><option key={p.id} value={p.id}>{p.name} · {p.code}</option>)}</select></label>{student&&<div className="feeDueSummary"><span>School fees due <strong>{money(componentDue(state,student,'tuition'))}</strong></span><span>Transport due <strong>{money(componentDue(state,student,'transport'))}</strong></span><small>Last confirmed dues. Pending device entries are also checked when saving.</small></div>}<div className="formGrid"><label>Total received<input name="amount" type="number" min="0.01" step="0.01" required value={total} onChange={e=>setTotal(e.target.value)}/></label><label>Transport portion<input name="transportAmount" type="number" min="0" max={total||undefined} step="0.01" required value={hasTransport?transport:'0'} readOnly={!hasTransport} onChange={e=>setTransport(e.target.value)}/></label></div><input type="hidden" name="tuitionAmount" value={String(tuition/100)}/><label className="checkbox"><input type="checkbox" checked={specific} onChange={e=>setSpecific(e.target.checked)}/>Choose specific months or fee categories</label>{specific&&<><input type="hidden" name="feeTargetsJSON" value={JSON.stringify(targets)}/><p className="hint">Enter the amount received against each instalment. The selected amounts must match the total and transport portion. Other unpaid charges remain due.</p>{rows.map(r=><label key={r.component+r.period}>{r.component==='transport'?'Transport':'School fees'} · {r.period} · Due {money(r.due)}<input type="number" min="0" max={r.due/100} step="0.01" value={selected[r.component+':'+r.period]||''} onChange={e=>setSelected(old=>({...old,[r.component+':'+r.period]:e.target.value}))}/></label>)}</>}<div className="info">Allocation: school fees {money(tuition)} + transport {money(transportValue)} = {money(amount(total))}. Each portion pays its oldest unpaid instalment unless specific months or categories are selected. {hasTransport?'Enter the transport portion, including zero for school-fee-only payments.':'No transport fee is assigned to this student.'}</div></>;
+ const [feeClass,setFeeClass]=useState(()=>state.students.find(p=>p.id===person)?.group||'');
+ const [studentQuery,setStudentQuery]=useState('');
+ const eligibleStudents=state.students.filter(p=>!feesUnderReview(p));
+ const classes=[...new Set(eligibleStudents.map(p=>p.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const query=studentQuery.trim().toLowerCase();
+ const feeStudents=eligibleStudents.filter(p=>(!feeClass||p.group===feeClass)&&(!query||p.id===id||p.name.toLowerCase().includes(query)||p.code.toLowerCase().includes(query)));
+ function chooseStudent(nextId:string){
+   setId(nextId);
+   setTransport('0');
+   setSelected({});
+   setSpecific(false);
+ }
+ return <>
+ <div className="formGrid">
+   <label>Class<select value={feeClass} onChange={e=>{
+     const nextClass=e.target.value;
+     setFeeClass(nextClass);
+     setStudentQuery('');
+     if(nextClass&&student?.group!==nextClass)chooseStudent('');
+   }}><option value="">All classes</option>{classes.map(group=><option key={group}>{group}</option>)}</select></label>
+   <label>Search student<input type="search" placeholder="Name or admission number" value={studentQuery} onChange={e=>setStudentQuery(e.target.value)}/></label>
+ </div>
+ <label>Student<select name="person" value={id} required onChange={e=>chooseStudent(e.target.value)}>
+   <option value="">{feeStudents.length?'Select student':'No matching students'}</option>
+   {feeStudents.map(p=><option key={p.id} value={p.id}>{p.name} · {p.code}</option>)}
+ </select></label>{student&&<div className="feeDueSummary"><span>School fees due <strong>{money(componentDue(state,student,'tuition'))}</strong></span><span>Transport due <strong>{money(componentDue(state,student,'transport'))}</strong></span><small>Last confirmed dues. Pending device entries are also checked when saving.</small></div>}<div className="formGrid"><label>Total received<input name="amount" type="number" min="0.01" step="0.01" required value={total} onChange={e=>setTotal(e.target.value)}/></label><label>Transport portion<input name="transportAmount" type="number" min="0" max={total||undefined} step="0.01" required value={hasTransport?transport:'0'} readOnly={!hasTransport} onChange={e=>setTransport(e.target.value)}/></label></div><input type="hidden" name="tuitionAmount" value={String(tuition/100)}/><label className="checkbox"><input type="checkbox" checked={specific} onChange={e=>setSpecific(e.target.checked)}/>Choose specific months or fee categories</label>{specific&&<><input type="hidden" name="feeTargetsJSON" value={JSON.stringify(targets)}/><p className="hint">Enter the amount received against each instalment. The selected amounts must match the total and transport portion. Other unpaid charges remain due.</p>{rows.map(r=><label key={r.component+r.period}>{r.component==='transport'?'Transport':'School fees'} · {r.period} · Due {money(r.due)}<input type="number" min="0" max={r.due/100} step="0.01" value={selected[r.component+':'+r.period]||''} onChange={e=>setSelected(old=>({...old,[r.component+':'+r.period]:e.target.value}))}/></label>)}</>}<div className="info">Allocation: school fees {money(tuition)} + transport {money(transportValue)} = {money(amount(total))}. Each portion pays its oldest unpaid instalment unless specific months or categories are selected. {hasTransport?'Enter the transport portion, including zero for school-fee-only payments.':'No transport fee is assigned to this student.'}</div></>;
 }
